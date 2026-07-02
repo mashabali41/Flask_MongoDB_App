@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fdf2f8" />
+  <title>Management Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="app-layout">
+  <aside class="sidebar">
+    <div class="logo" style="padding:1rem"><span class="logo-icon">🏘️</span> Management</div>
+    <nav class="side-nav">
+      <button type="button" class="nav-item active" data-tab="overview">Overview</button>
+      <button type="button" class="nav-item" data-tab="residents">Residents</button>
+      <button type="button" class="nav-item" data-tab="bills">Bills</button>
+      <button type="button" class="nav-item" data-tab="search">Search House</button>
+      <button type="button" class="nav-item" data-tab="announcements">Notices</button>
+      <button type="button" class="nav-item" data-tab="complaints">Complaints</button>
+    </nav>
+    <button type="button" class="btn btn-outline btn-sm" id="logout-btn" style="margin:1rem">Logout</button>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-bar">
+      <h1 id="page-title">Overview</h1>
+      <span class="muted" id="admin-name"></span>
+    </header>
+    <div id="page-alert" class="hidden"></div>
+
+    <!-- Overview -->
+    <section id="tab-overview" class="tab-panel">
+      <div class="grid-2 stats-grid" id="stats-cards"></div>
+    </section>
+
+    <!-- Residents -->
+    <section id="tab-residents" class="tab-panel hidden">
+      <div class="section-title">
+        <h2>Residents</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-add-resident">+ Add Resident</button>
+      </div>
+      <input type="text" id="resident-filter" class="search-input" placeholder="Filter by name, email, or house…" />
+      <div class="table-wrap"><table>
+        <thead><tr><th>House</th><th>Name</th><th>Email</th><th>Phone</th><th>Block</th><th>Account</th><th></th></tr></thead>
+        <tbody id="residents-body"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Bills -->
+    <section id="tab-bills" class="tab-panel hidden">
+      <div class="section-title">
+        <h2>Bills</h2>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-generate-bill">Generate Bill</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-bulk-bill">Bulk Generate</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <select id="bill-filter-status"><option value="">All statuses</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="overdue">Overdue</option><option value="partial">Partial</option></select>
+        <input type="text" id="bill-filter-house" placeholder="House no." style="text-transform:uppercase" />
+        <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-bills">Refresh</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>House</th><th>Resident</th><th>Utility</th><th>Period</th><th>Amount</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="bills-body"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Search -->
+    <section id="tab-search" class="tab-panel hidden">
+      <h2>Search Resident by House Number</h2>
+      <div class="search-row">
+        <input type="text" id="search-house" placeholder="e.g. B-204" style="text-transform:uppercase" />
+        <button type="button" class="btn btn-primary" id="btn-search-house">Search</button>
+      </div>
+      <div id="search-result" class="hidden">
+        <div class="card" id="search-resident-card"></div>
+        <h3 style="margin-top:1.5rem">Recent Bills for This House</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Utility</th><th>Period</th><th>Amount</th><th>Status</th><th>Due</th></tr></thead>
+          <tbody id="search-bills-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Announcements -->
+    <section id="tab-announcements" class="tab-panel hidden">
+      <div class="section-title">
+        <h2>Society Notices</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-add-notice">+ Post Notice</button>
+      </div>
+      <div id="announcements-admin-list"></div>
+    </section>
+
+    <!-- Complaints -->
+    <section id="tab-complaints" class="tab-panel hidden">
+      <h2>Resident Complaints</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>House</th><th>Title</th><th>Category</th><th>Status</th><th>Date</th><th></th></tr></thead>
+        <tbody id="complaints-body"></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <div id="modal-resident" class="modal-overlay hidden"><div class="modal">
+    <h3 id="modal-resident-title">Add Resident</h3>
+    <div id="modal-resident-alert" class="hidden"></div>
+    <form id="form-resident">
+      <input type="hidden" id="resident-id" />
+      <div class="form-group"><label>House Number *</label><input id="r-house" required style="text-transform:uppercase" /></div>
+      <div class="form-group"><label>Full Name *</label><input id="r-name" required /></div>
+      <div class="form-group"><label>Email *</label><input type="email" id="r-email" required /></div>
+      <div class="form-group"><label>Phone</label><input id="r-phone" /></div>
+      <div class="form-group"><label>Block / Wing</label><input id="r-block" placeholder="e.g. A" /></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div></div>
+
+  <div id="modal-bill" class="modal-overlay hidden"><div class="modal">
+    <h3>Generate Bill</h3>
+    <p class="muted">Bill is sent to the house number — resident must exist.</p>
+    <div id="modal-bill-alert" class="hidden"></div>
+    <form id="form-bill">
+      <div class="form-group">
+        <label for="b-house">House Number *</label>
+        <input type="text" id="b-house" list="house-list" required placeholder="e.g. A-101" style="text-transform:uppercase" autocomplete="off" />
+        <datalist id="house-list"></datalist>
+        <p class="muted" style="font-size:0.8rem;margin:0.35rem 0 0" id="house-hint">Pick from list or type a registered house number.</p>
+      </div>
+      <div class="form-group"><label>Utility *</label><select id="b-utility" required>
+        <option value="electricity">Electricity</option><option value="water">Water</option>
+        <option value="gas">Gas</option><option value="maintenance">Maintenance</option>
+        <option value="sewerage">Sewerage</option>
+      </select></div>
+      <div class="form-group"><label>Amount ($) *</label><input type="number" id="b-amount" step="0.01" min="0.01" required /></div>
+      <div class="form-group"><label>Units</label><input type="number" id="b-units" min="0" value="0" /></div>
+      <div class="form-group"><label>Billing Period *</label><input id="b-period" required placeholder="Apr 2026" /></div>
+      <div class="form-group"><label>Due Date *</label><input type="date" id="b-due" required /></div>
+      <div class="form-group"><label>Notes</label><input id="b-notes" /></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+        <button type="submit" class="btn btn-primary">Generate</button>
+      </div>
+    </form>
+  </div></div>
+
+  <div id="modal-bulk" class="modal-overlay hidden"><div class="modal">
+    <h3>Bulk Generate Bills</h3>
+    <form id="form-bulk">
+      <div class="form-group"><label>Utility</label><select id="bulk-utility"><option value="maintenance">Maintenance</option><option value="water">Water</option><option value="electricity">Electricity</option></select></div>
+      <div class="form-group"><label>Amount per house</label><input type="number" id="bulk-amount" step="0.01" required /></div>
+      <div class="form-group"><label>Block (optional)</label><input id="bulk-block" placeholder="Leave empty for all" /></div>
+      <div class="form-group"><label>Period</label><input id="bulk-period" required /></div>
+      <div class="form-group"><label>Due Date</label><input type="date" id="bulk-due" required /></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+        <button type="submit" class="btn btn-primary">Generate for All</button>
+      </div>
+    </form>
+  </div></div>
+
+  <div id="modal-status" class="modal-overlay hidden"><div class="modal">
+    <h3>Update Payment Status</h3>
+    <form id="form-status">
+      <input type="hidden" id="status-bill-id" />
+      <div class="form-group"><label>Status</label><select id="status-select">
+        <option value="pending">Pending</option><option value="paid">Paid</option>
+        <option value="overdue">Overdue</option><option value="partial">Partial</option>
+      </select></div>
+      <div class="form-group"><label>Payment Method</label><select id="status-method">
+        <option value="">—</option><option value="cash">Cash</option><option value="bank">Bank</option>
+        <option value="online">Online</option><option value="upi">UPI</option><option value="cheque">Cheque</option>
+      </select></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update</button>
+      </div>
+    </form>
+  </div></div>
+
+  <div id="modal-notice" class="modal-overlay hidden"><div class="modal">
+    <h3>Post Notice</h3>
+    <form id="form-notice">
+      <div class="form-group"><label>Title</label><input id="n-title" required /></div>
+      <div class="form-group"><label>Body</label><textarea id="n-body" rows="4" required></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+        <button type="submit" class="btn btn-primary">Publish</button>
+      </div>
+    </form>
+  </div></div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/manage.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fdf2f8" />
+  <title>Society Utilities</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="public-page">
+  <nav class="nav-bar">
+    <div class="container nav-inner">
+      <div class="logo">
+        <span class="logo-icon">🏘️</span>
+        <span data-society-name>Green Valley Society</span>
+      </div>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#notices">Notices</a>
+        <a href="/static/portal/login.html" class="btn btn-primary btn-sm">Resident Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero-public">
+    <div class="container">
+      <p class="hero-tag">Society Utilities Management</p>
+      <h1 data-society-name>Green Valley Society</h1>
+      <p id="society-about" class="hero-lead">
+        Manage electricity, water, gas, maintenance and sewerage for every home — billed by house number.
+      </p>
+      <div class="hero-actions">
+        <a href="/static/portal/activate.html" class="btn btn-primary">Activate Resident Account</a>
+        <a href="/static/portal/login.html" class="btn btn-outline">Sign In to Portal</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="about" class="section">
+    <div class="container grid-2">
+      <div class="card">
+        <h2>About Our Society</h2>
+        <p class="muted" id="society-address">123 Community Lane</p>
+        <p class="muted">Email: <a id="society-email" href="#">office@society.local</a></p>
+        <p class="muted">Phone: <span id="society-phone">—</span></p>
+      </div>
+      <div class="card">
+        <h2>For Residents</h2>
+        <ul class="feature-list">
+          <li>View bills issued to your <strong>house number</strong></li>
+          <li>Pay pending utilities online</li>
+          <li>Submit maintenance & billing complaints</li>
+          <li>Track payment history by house</li>
+        </ul>
+        <a href="/static/portal/activate.html" class="btn btn-primary btn-sm mt-1">Get Started</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title-center">Utility Services</h2>
+      <div class="services-grid">
+        <div class="service-card"><span>⚡</span><h3>Electricity</h3><p>Monthly consumption billing per house</p></div>
+        <div class="service-card"><span>💧</span><h3>Water</h3><p>Usage and fixed charges</p></div>
+        <div class="service-card"><span>🔥</span><h3>Gas</h3><p>Pipeline & cylinder accounts</p></div>
+        <div class="service-card"><span>🏠</span><h3>Maintenance</h3><p>Society upkeep & common area</p></div>
+        <div class="service-card"><span>🚿</span><h3>Sewerage</h3><p>Drainage & sanitation fees</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="notices" class="section">
+    <div class="container">
+      <h2 class="section-title-center">Society Notices</h2>
+      <div id="announcements-list" class="announcements-grid">Loading…</div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><span data-society-name>Society</span> · Utilities Management System</p>
+      <p class="muted">Residents: use the portal to access your house account.</p>
+    </div>
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/public.js"></script>
+</body>
+</html>

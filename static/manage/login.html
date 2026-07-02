@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fdf2f8" />
+  <title>Management Login</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="container auth-wrap">
+    <div class="form-panel card">
+      <h2>Society Management</h2>
+      <p class="muted">Staff login — not the resident portal</p>
+      <div id="setup-hint" class="alert alert-info hidden"></div>
+      <div id="alert-box" class="hidden"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required autocomplete="username" value="admin@admin.com" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="submit-btn">Sign In</button>
+      </form>
+      <p class="muted" style="text-align:center;margin-top:1rem;font-size:0.85rem">
+        <a href="/">← Back to society website</a>
+      </p>
+    </div>
+  </div>
+  <script src="/static/js/api.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (getToken() && getAuthType() === "admin") {
+        location.href = "/static/manage/dashboard.html";
+        return;
+      }
+      try {
+        const st = await api("/api/setup/status");
+        if (st.adminCount === 0) {
+          const el = document.getElementById("setup-hint");
+          el.textContent = st.hint || "No admin in database. Restart the server or run: python reset_admin.py";
+          el.classList.remove("hidden");
+        }
+      } catch {
+        const el = document.getElementById("setup-hint");
+        el.textContent = "Cannot reach server. Start MongoDB, then run: python app.py";
+        el.classList.remove("hidden");
+      }
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const box = document.getElementById("alert-box");
+        clearAlert(box);
+        const btn = document.getElementById("submit-btn");
+        btn.disabled = true;
+        try {
+          const data = await api("/api/admin/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+              email: document.getElementById("email").value.trim(),
+              password: document.getElementById("password").value,
+            }),
+          });
+          setAuth(data.token, data.user, "admin");
+          location.href = "/static/manage/dashboard.html";
+        } catch (err) {
+          showAlert(box, err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fdf2f8" />
+  <title>Resident Portal</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo"><span class="logo-icon">🏠</span> <span id="house-label">House —</span></div>
+      <div style="display:flex;align-items:center;gap:1rem">
+        <span id="user-name"></span>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Logout</button>
+      </div>
+    </header>
+    <div id="page-alert" class="hidden"></div>
+
+    <div class="grid-2" style="margin-bottom:1.5rem">
+      <div class="card"><p class="stat-label">Pending</p><p class="stat-value stat-warning" id="stat-pending">$0</p></div>
+      <div class="card"><p class="stat-label">Paid (all time)</p><p class="stat-value" id="stat-paid">$0</p></div>
+    </div>
+
+    <nav class="tab-bar">
+      <button type="button" class="tab-btn active" data-tab="bills">My Bills</button>
+      <button type="button" class="tab-btn" data-tab="complaints">Complaints</button>
+    </nav>
+
+    <section id="panel-bills" class="card" style="margin-top:1rem">
+      <h2>Bills for Your House</h2>
+      <p class="muted">All charges are issued to your house number.</p>
+      <div id="pending-bills" class="bill-cards" style="margin:1rem 0"></div>
+      <h3>History</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Utility</th><th>Period</th><th>Amount</th><th>Status</th><th>Paid</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table></div>
+    </section>
+
+    <section id="panel-complaints" class="card hidden" style="margin-top:1rem">
+      <div class="section-title">
+        <h2>Complaints</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-new-complaint">+ New</button>
+      </div>
+      <div id="complaints-list"></div>
+    </section>
+  </div>
+
+  <div id="modal-complaint" class="modal-overlay hidden"><div class="modal">
+    <h3>Submit Complaint</h3>
+    <form id="form-complaint">
+      <div class="form-group"><label>Title</label><input id="c-title" required /></div>
+      <div class="form-group"><label>Category</label>
+        <select id="c-category">
+          <option value="billing">Billing</option><option value="water">Water</option>
+          <option value="electricity">Electricity</option><option value="maintenance">Maintenance</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="c-desc" rows="3" required></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="close-complaint">Cancel</button>
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </div>
+    </form>
+  </div></div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/portal.js"></script>
+</body>
+</html>

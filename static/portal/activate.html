@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activate Account</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="container auth-wrap">
+    <div class="form-panel card">
+      <h2>Activate Resident Account</h2>
+      <p class="muted">Your house must already be registered by society management. Bills are linked to your <strong>house number</strong>.</p>
+      <div id="alert-box" class="hidden"></div>
+      <form id="activate-form">
+        <div class="form-group">
+          <label for="house">House Number</label>
+          <input type="text" id="house" required placeholder="e.g. A-101" style="text-transform:uppercase" />
+        </div>
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email (on file with society)</label>
+          <input type="email" id="email" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Create Password</label>
+          <input type="password" id="password" required minlength="6" />
+        </div>
+        <div class="form-group">
+          <label for="confirm">Confirm Password</label>
+          <input type="password" id="confirm" required minlength="6" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Activate & Sign In</button>
+      </form>
+      <p style="text-align:center;margin-top:1rem" class="muted">
+        Already activated? <a href="/static/portal/login.html">Sign in</a>
+      </p>
+    </div>
+  </div>
+  <script src="/static/js/api.js"></script>
+  <script>
+    document.getElementById("activate-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const box = document.getElementById("alert-box");
+      clearAlert(box);
+      const pw = document.getElementById("password").value;
+      if (pw !== document.getElementById("confirm").value) {
+        showAlert(box, "Passwords do not match");
+        return;
+      }
+      try {
+        const data = await api("/api/portal/auth/activate", {
+          method: "POST",
+          body: JSON.stringify({
+            houseNumber: document.getElementById("house").value.trim(),
+            name: document.getElementById("name").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            password: pw,
+          }),
+        });
+        setAuth(data.token, data.user, "resident");
+        location.href = "/static/portal/dashboard.html";
+      } catch (err) {
+        showAlert(box, err.message);
+      }
+    });
+  </script>
+</body>
+</html>

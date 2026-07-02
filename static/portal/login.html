@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fdf2f8" />
+  <title>Resident Login</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="container auth-wrap">
+    <div class="form-panel card">
+      <h2>Resident Portal</h2>
+      <p class="muted">Sign in with your house account</p>
+      <div id="alert-box" class="hidden"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+      <p style="text-align:center;margin-top:1rem;font-size:0.9rem" class="muted">
+        First time? <a href="/static/portal/activate.html">Activate your account</a><br />
+        <a href="/" style="margin-top:0.5rem;display:inline-block">← Society home</a>
+      </p>
+    </div>
+  </div>
+  <script src="/static/js/api.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (getToken() && getAuthType() === "resident") {
+        location.href = "/static/portal/dashboard.html";
+        return;
+      }
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const box = document.getElementById("alert-box");
+        clearAlert(box);
+        try {
+          const data = await api("/api/portal/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+              email: document.getElementById("email").value.trim(),
+              password: document.getElementById("password").value,
+            }),
+          });
+          setAuth(data.token, data.user, "resident");
+          location.href = "/static/portal/dashboard.html";
+        } catch (err) {
+          showAlert(box, err.message);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
